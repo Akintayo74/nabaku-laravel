@@ -36,7 +36,7 @@ Don't run `config:cache` at build time: the cached config would carry the build 
 1. hPanel > Advanced > PHP Configuration: PHP 8.4, with the `mongodb` and `bcmath` extensions on.
 2. Upload the zip to `public_html/api` and extract it there.
 3. Copy `.env.hostinger.example` to `.env` and fill in every `CHANGE_ME`. Generate `APP_KEY` with `php artisan key:generate --show`, or any 32 random bytes in base64 prefixed with `base64:`.
-4. hPanel > Advanced > Cron Jobs, every minute: `/usr/bin/php /home/<user>/domains/nabakung.com/public_html/api/artisan schedule:run`. Without it, activation and reset emails are never sent.
+4. hPanel > Advanced > Cron Jobs, type **Custom**, every minute (`* * * * *`): `/opt/alt/php84/usr/bin/php /home/<user>/domains/nabakung.com/public_html/api/artisan schedule:run`. Don't use the **PHP** type: it runs `/usr/bin/php`, which is PHP 8.3 on Hostinger and fails Composer's platform check. Without this job, activation and reset emails are never sent.
 5. hPanel > Security > SSL: install the free SSL certificate for `api.nabakung.com`.
 6. Check `https://api.nabakung.com/up` (liveness) and `https://api.nabakung.com/ready` (MongoDB).
 7. MongoDB Atlas > Network Access must allow the Hostinger server's IP address.
