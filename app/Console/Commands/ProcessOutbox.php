@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use MongoDB\BSON\UTCDateTime;
 use MongoDB\Operation\FindOneAndUpdate;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class ProcessOutbox extends Command
 {
@@ -39,7 +40,12 @@ class ProcessOutbox extends Command
                 $collection->updateOne($filter, ['$set' => ['status' => 'sent', 'sentAt' => new UTCDateTime], '$unset' => ['encrypted_payload' => '', 'lease' => '']]);
             } catch (\Throwable $e) {
                 $collection->updateOne($filter, ['$set' => ['status' => $job->attempts >= 10 ? 'failed' : 'pending', 'availableAt' => new UTCDateTime(now()->addSeconds(min(3600, 30 * (2 ** $job->attempts)))), 'error_class' => $e::class], '$unset' => ['lease' => '']]);
-                Log::warning('Outbox delivery failed', ['outbox_id' => (string) $job->_id, 'exception_class' => $e::class]);
+                $context = ['outbox_id' => (string) $job->_id, 'exception_class' => $e::class];
+                if ($e instanceof TransportExceptionInterface) {
+                    // The mail server's reply (e.g. "535 Username and Password not accepted"); it never contains the password.
+                    $context['reason'] = mb_substr($e->getMessage(), 0, 500);
+                }
+                Log::warning('Outbox delivery failed', $context);
             }
             $count++;
         }
