@@ -1,0 +1,18 @@
+# Shared hosting guard (Hostinger and similar).
+# The subdomain's document root must be this app's public/ folder. This file
+# sits one level up, so if the app folder is reachable through another domain
+# (for example nabakung.com/api/...), every request is refused and .env,
+# vendor/ and storage/ can't be downloaded. public/.htaccess turns on its own
+# rewrite rules, which replace these, so requests to public/ still work.
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^ - [F,L]
+</IfModule>
+
+<IfModule !mod_rewrite.c>
+    <FilesMatch ".*">
+        Require all denied
+    </FilesMatch>
+</IfModule>
